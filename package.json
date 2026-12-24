@@ -1,0 +1,12 @@
+{
+  "name": "lume-n-bloom-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lume N Bloom storefront with Supabase accounts and Razorpay checkout",
+  "scripts": {
+    "start": "node --env-file=.env server.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  }
+}
