@@ -24,9 +24,9 @@ The storefront includes email/password account screens, customer order history, 
 The Contact section now has a structured enquiry form for the customer's name, email, optional mobile number, optional product or collection, and message. It posts to `/api/enquiry`; the Cloudflare Worker sends the details to `lumenbloomcandles@gmail.com` and sets the customer's email as the reply-to address.
 
 1. In Cloudflare Email Service, onboard a domain you own for Email Sending and wait for its DNS setup to complete. Cloudflare requires the sender to use that verified domain; do not use the Gmail inbox as the sender.
-2. Edit `wrangler.email.toml` and replace `YOUR_VERIFIED_DOMAIN` in `MAIL_FROM` with your real onboarded domain (for example, `enquiries@yourdomain.com`). The recipient is already fixed to your Gmail inbox in both the Worker and the binding restriction.
+2. Edit `wrangler.email.toml` and the configured sender is `enquiries@lumenbloomcandles.com`. This sender domain must be onboarded and verified under Cloudflare Email Sending (Email Routing alone is not sufficient). The recipient is already fixed to your Gmail inbox in both the Worker and the binding restriction.
 3. From this folder, deploy the email Worker with `npx wrangler deploy --config wrangler.email.toml`.
-4. In Cloudflare, add a Worker route for your storefront hostname and the path `YOUR_DOMAIN/api/enquiry`, pointing to `lume-n-bloom-enquiry-email`. Keep the storefront form and Worker on the same hostname so the form can use its same-origin `/api/enquiry` request.
+4. In Cloudflare, the Wrangler configuration includes routes for `lumenbloomcandles.com/api/enquiry*` and `www.lumenbloomcandles.com/api/enquiry*`. Both hostnames must be proxied through the same Cloudflare zone and point to this Worker. Keep the storefront form and Worker on the same hostname so the form can use its same-origin `/api/enquiry` request.
 5. On the Workers Free plan, add and verify `lumenbloomcandles@gmail.com` as a destination address in Cloudflare Email Service. Cloudflare documents that Free plan sends are limited to verified destination addresses.
 
 The form is ready in the site files, but email delivery starts only after the sender domain, destination verification and Worker route are configured in your Cloudflare account. Email Service requires Cloudflare DNS for the sending domain.

@@ -3,10 +3,19 @@ main = "email-worker.js"
 compatibility_date = "2026-12-24"
 workers_dev = true
 
+# Send contact-form requests on both the apex and www storefront domains.
+[[routes]]
+pattern = "lumenbloomcandles.com/api/enquiry*"
+zone_name = "lumenbloomcandles.com"
+
+[[routes]]
+pattern = "www.lumenbloomcandles.com/api/enquiry*"
+zone_name = "lumenbloomcandles.com"
+
 [[send_email]]
 name = "EMAIL"
 destination_address = "lumenbloomcandles@gmail.com"
 
 [vars]
 # Set this to an address at your domain after onboarding that domain for Cloudflare Email Sending.
-MAIL_FROM = "enquiries@YOUR_VERIFIED_DOMAIN"
+MAIL_FROM = "enquiries@lumenbloomcandles.com"
