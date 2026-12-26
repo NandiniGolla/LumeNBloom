@@ -1,0 +1,12 @@
+name = "lume-n-bloom-enquiry-email"
+main = "email-worker.js"
+compatibility_date = "2026-12-24"
+workers_dev = true
+
+[[send_email]]
+name = "EMAIL"
+destination_address = "lumenbloomcandles@gmail.com"
+
+[vars]
+# Set this to an address at your domain after onboarding that domain for Cloudflare Email Sending.
+MAIL_FROM = "enquiries@YOUR_VERIFIED_DOMAIN"

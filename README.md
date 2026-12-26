@@ -1,23 +1,34 @@
 # Lume N Bloom storefront
 
-The storefront now includes email/password account screens, customer order history, delivery details, server-calculated order totals, Razorpay Standard Checkout, server-side payment signature verification, and a signed Razorpay webhook endpoint.
+The storefront includes email/password account screens, customer order history, product browsing, and a WhatsApp order enquiry. Online checkout is temporarily disabled while the business completes payment-provider onboarding. Customers can review their bag and send its contents to Lume N Bloom on WhatsApp to confirm availability, delivery, and payment arrangements.
 
 ## Local setup
 
 1. Install Node.js 20.6 or newer.
 2. Create a Supabase project. In its SQL Editor, run `supabase-schema.sql`.
 3. In your Supabase project, enable email/password sign-in. Set the site URL and allowed redirect URL to your deployed HTTPS storefront URL (for local development, `http://localhost:4173`).
-4. Copy `.env.example` to `.env` and fill in the project URL, Supabase publishable/anon key, Supabase service-role key, and Razorpay **test mode** key ID and secret. Keep `.env` private; never place the service-role key or Razorpay secret in browser code or commit them to a public repository.
+4. Copy `.env.example` to `.env` and fill in the Supabase project URL, publishable/anon key, and service-role key. Keep `.env` private and never place the service-role key in browser code or commit it to a public repository.
 5. Run `npm start`, then open `http://localhost:4173`.
-6. In Razorpay test mode, point a webhook at `https://YOUR_DOMAIN/api/razorpay-webhook`, set the same random webhook secret in `.env`, and enable `payment.captured`, `payment.failed`, and `order.paid`.
-7. Test signup/email confirmation and password sign-in, a test payment, a failed payment, and order history before using live keys.
+6. Test signup/email confirmation, password sign-in, and order history.
 
 ## Before taking live orders
 
-- Keep `index.html` and `server.js` product names and prices in sync when changing the catalog. The server values are authoritative for payments.
+- Keep `index.html` and `server.js` product names and prices in sync when changing the catalog.
 - The red teddy bear uses your requested tiers: ₹80 each for 1–9 pieces, ₹70 each for 10–25, and ₹65 each for 26+, with 5% GST included. The prices in your Flower Candle collection document have been added to the corresponding flower, bouquet, pillar, themed, coffee, mini and festive listings. Products without a price in that document remain price coming soon and cannot be checked out.
 - Confirm your shipping charges, tax treatment, service area, return policy, and order confirmation process. The current total has no shipping or tax added.
-- Deploy behind HTTPS, configure production Supabase redirect URLs and Razorpay webhooks, and verify a captured payment in Razorpay before fulfilling an order. Keep all private keys in your host's secret manager.
+- Online payment endpoints currently return a disabled response. Re-enable them only after merchant onboarding and payment configuration are complete. Keep all private keys in your host's secret manager.
 - Connect a newsletter provider before collecting newsletter signups. The current newsletter form is only a UI demonstration.
 
-No payment credentials are included in this project. The checkout uses Razorpay's hosted checkout UI, so card information is entered with the payment provider rather than stored by this storefront.
+## Cloudflare email enquiries
+
+The Contact section now has a structured enquiry form for the customer's name, email, optional mobile number, optional product or collection, and message. It posts to `/api/enquiry`; the Cloudflare Worker sends the details to `lumenbloomcandles@gmail.com` and sets the customer's email as the reply-to address.
+
+1. In Cloudflare Email Service, onboard a domain you own for Email Sending and wait for its DNS setup to complete. Cloudflare requires the sender to use that verified domain; do not use the Gmail inbox as the sender.
+2. Edit `wrangler.email.toml` and replace `YOUR_VERIFIED_DOMAIN` in `MAIL_FROM` with your real onboarded domain (for example, `enquiries@yourdomain.com`). The recipient is already fixed to your Gmail inbox in both the Worker and the binding restriction.
+3. From this folder, deploy the email Worker with `npx wrangler deploy --config wrangler.email.toml`.
+4. In Cloudflare, add a Worker route for your storefront hostname and the path `YOUR_DOMAIN/api/enquiry`, pointing to `lume-n-bloom-enquiry-email`. Keep the storefront form and Worker on the same hostname so the form can use its same-origin `/api/enquiry` request.
+5. On the Workers Free plan, add and verify `lumenbloomcandles@gmail.com` as a destination address in Cloudflare Email Service. Cloudflare documents that Free plan sends are limited to verified destination addresses.
+
+The form is ready in the site files, but email delivery starts only after the sender domain, destination verification and Worker route are configured in your Cloudflare account. Email Service requires Cloudflare DNS for the sending domain.
+
+The cart's WhatsApp button opens a prefilled order enquiry to 9347471761. The customer reviews and sends it in WhatsApp; payment and delivery arrangements are confirmed directly with Lume N Bloom. Razorpay checkout is currently disabled.

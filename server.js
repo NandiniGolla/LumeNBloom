@@ -184,6 +184,10 @@ async function updateOrder(razorpayOrderId, patch) {
 }
 
 async function handleApi(req, res, url) {
+  if (['/api/create-order', '/api/verify-payment', '/api/razorpay-webhook'].includes(url.pathname)) {
+    return json(res, 503, { error: 'Online payments are temporarily unavailable. Please contact Lume N Bloom to arrange payment.' });
+  }
+
   if (req.method === 'GET' && url.pathname === '/api/config') {
     return json(res, 200, {
       supabaseUrl: SUPABASE_URL,
