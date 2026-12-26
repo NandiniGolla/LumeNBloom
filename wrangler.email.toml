@@ -3,7 +3,7 @@ main = "email-worker.js"
 compatibility_date = "2026-12-24"
 workers_dev = true
 
-# Send contact-form requests on both the apex and www storefront domains.
+# These specific API routes take precedence over the storefront Worker routes.
 [[routes]]
 pattern = "lumenbloomcandles.com/api/enquiry*"
 zone_name = "lumenbloomcandles.com"
@@ -12,10 +12,20 @@ zone_name = "lumenbloomcandles.com"
 pattern = "www.lumenbloomcandles.com/api/enquiry*"
 zone_name = "lumenbloomcandles.com"
 
+[[routes]]
+pattern = "lumenbloomcandles.com/api/newsletter*"
+zone_name = "lumenbloomcandles.com"
+
+[[routes]]
+pattern = "www.lumenbloomcandles.com/api/newsletter*"
+zone_name = "lumenbloomcandles.com"
+
 [[send_email]]
 name = "EMAIL"
+remote = true
 destination_address = "lumenbloomcandles@gmail.com"
 
 [vars]
-# Set this to an address at your domain after onboarding that domain for Cloudflare Email Sending.
 MAIL_FROM = "enquiries@lumenbloomcandles.com"
+# Replace this with the numeric Brevo contact-list ID from Contacts > Lists.
+BREVO_LIST_ID = "YOUR_BREVO_LIST_ID"
